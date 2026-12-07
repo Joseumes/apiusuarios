@@ -1,0 +1,224 @@
+{
+  "info": {
+    "_postman_id": "b7f2b6e0-biostar-pura-local-0001",
+    "name": "API BioStar Pura (local)",
+    "description": "Coleccion para probar la API de usuarios de BioStar 2 en modo puro y red local.\n\n1. Arranca la API (escucha en http://0.0.0.0:5090).\n2. Si Postman corre en otra PC, cambia la variable base a http://<IP-LAN-DEL-SERVIDOR>:5090 y autoriza la IP cliente en Seguridad:IpsPermitidas.\n3. Copia la CLAVE MAESTRA de appsettings.json y guardala en la variable claveMaestra.\n4. Antes de cada peticion protegida: cabecera X-Api-Key = {{claveMaestra}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "http://127.0.0.1:5090" },
+    { "key": "claveMaestra", "value": "PEGA-AQUI-TU-CLAVE-MAESTRA" },
+    { "key": "usuarioId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "0. Salud (publica)",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{base}}/api/v1/salud", "host": ["{{base}}"], "path": ["api", "v1", "salud"] },
+        "description": "No lleva clave. Indica si la API esta arriba y si alcanza la red de BioStar."
+      }
+    },
+    {
+      "name": "1.1 Listar personas",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": {
+          "raw": "{{base}}/api/v1/usuarios?texto=&desplazamiento=0&limite=50",
+          "host": ["{{base}}"], "path": ["api", "v1", "usuarios"],
+          "query": [
+            { "key": "texto", "value": "" },
+            { "key": "desplazamiento", "value": "0" },
+            { "key": "limite", "value": "50" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "1.2 Obtener persona por id",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": { "raw": "{{base}}/api/v1/usuarios/{{usuarioId}}", "host": ["{{base}}"], "path": ["api", "v1", "usuarios", "{{usuarioId}}"] }
+      }
+    },
+    {
+      "name": "1.3 Validar foto (sin crear nada) RAW",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{claveMaestra}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"fotoBase64\": \"data:image/jpeg;base64,PEPEGAR-AQUI-BASE64-DE-LA-FOTO>\"\n}" },
+        "url": { "raw": "{{base}}/api/v1/usuarios/validar-foto", "host": ["{{base}}"], "path": ["api", "v1", "usuarios", "validar-foto"] }
+      }
+    },
+    {
+      "name": "1.4 Alta completa (RAW)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{claveMaestra}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Juan Perez\",\n  \"email\": \"juan.perez@empresa.com\",\n  \"telefono\": \"5551234\",\n  \"id\": \"\",\n  \"grupoUsuarioId\": \"1\",\n  \"fechaInicio\": \"2026-11-04\",\n  \"fechaExpiracion\": \"2037-12-31\",\n  \"fotoBase64\": \"data:image/jpeg;base64,<PONER-ACA-LA-FOTO>\"\n}" },
+        "url": { "raw": "{{base}}/api/v1/usuarios", "host": ["{{base}}"], "path": ["api", "v1", "usuarios"] },
+        "description": "Si BioStar no detecta rostro responde 400 y no crea nada.\nCampos opcionales de horario: horaEntrada, horaSalida (HH:mm), dias (1=lu..7=do), sabadoEntrada, sabadoSalida."
+      }
+    },
+    {
+      "name": "1.5 Actualizar persona (RAW)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{claveMaestra}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Juan Perez Ramirez\",\n  \"email\": \"juan.ramirez@empresa.com\",\n  \"telefono\": \"5559999\",\n  \"deshabilitado\": false,\n  \"fechaExpiracion\": \"2037-12-31\"\n}" },
+        "url": { "raw": "{{base}}/api/v1/usuarios/{{usuarioId}}", "host": ["{{base}}"], "path": ["api", "v1", "usuarios", "{{usuarioId}}"] },
+        "description": "Solo los campos que se envian cambian. Con fotoBase64 se re-enrola el rostro."
+      }
+    },
+    {
+      "name": "1.6 Eliminar persona",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": { "raw": "{{base}}/api/v1/usuarios/{{usuarioId}}", "host": ["{{base}}"], "path": ["api", "v1", "usuarios", "{{usuarioId}}"] }
+      }
+    },
+    {
+      "name": "2. Dispositivos (terminales)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": { "raw": "{{base}}/api/v1/dispositivos", "host": ["{{base}}"], "path": ["api", "v1", "dispositivos"] }
+      }
+    },
+    {
+      "name": "3.1 Eventos de un rango",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": {
+          "raw": "{{base}}/api/v1/eventos?desde=2026-11-04&hasta=2026-11-04&limite=500",
+          "host": ["{{base}}"], "path": ["api", "v1", "eventos"],
+          "query": [
+            { "key": "desde", "value": "2026-11-04" },
+            { "key": "hasta", "value": "2026-11-04" },
+            { "key": "usuarioId", "value": "", "disabled": true },
+            { "key": "limite", "value": "500" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3.2 Marcaciones de hoy con resumen",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": { "raw": "{{base}}/api/v1/eventos/hoy/{{usuarioId}}", "host": ["{{base}}"], "path": ["api", "v1", "eventos", "hoy", "{{usuarioId}}"] }
+      }
+    },
+    {
+      "name": "3.3 Resumen por rango (dia/semana/mes)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": {
+          "raw": "{{base}}/api/v1/eventos/resumen?usuarioId={{usuarioId}}&desde=2026-11-01&hasta=2026-11-30",
+          "host": ["{{base}}"], "path": ["api", "v1", "eventos", "resumen"],
+          "query": [
+            { "key": "usuarioId", "value": "{{usuarioId}}" },
+            { "key": "desde", "value": "2026-11-01" },
+            { "key": "hasta", "value": "2026-11-30" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3.4 Reporte general de todas las personas",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": {
+          "raw": "{{base}}/api/v1/eventos/reporte?desde=2026-11-01&hasta=2026-11-30&limite=5000",
+          "host": ["{{base}}"], "path": ["api", "v1", "eventos", "reporte"],
+          "query": [
+            { "key": "desde", "value": "2026-11-01" },
+            { "key": "hasta", "value": "2026-11-30" },
+            { "key": "texto", "value": "", "disabled": true },
+            { "key": "limite", "value": "5000" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3.5 Exportar CSV (descarga en Postman: Save response)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": {
+          "raw": "{{base}}/api/v1/eventos/exportar-csv?desde=2026-11-01&hasta=2026-11-30",
+          "host": ["{{base}}"], "path": ["api", "v1", "eventos", "exportar-csv"],
+          "query": [
+            { "key": "desde", "value": "2026-11-01" },
+            { "key": "hasta", "value": "2026-11-30" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4.1 Ver configuracion BioStar (solo maestra)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": { "raw": "{{base}}/api/v1/config/biostar", "host": ["{{base}}"], "path": ["api", "v1", "config", "biostar"] }
+      }
+    },
+    {
+      "name": "4.2 Cambiar servidor BioStar (solo maestra) RAW",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{claveMaestra}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"password\": \"NuevaContrasena\"\n}" },
+        "url": { "raw": "{{base}}/api/v1/config/biostar", "host": ["{{base}}"], "path": ["api", "v1", "config", "biostar"] },
+        "description": "Solo envia los campos a cambiar: urlBase, usuario, password, zonaHoraria, convertirHoraUtc, timeoutSegundos, aceptarCertificadoAutofirmado, huellaCertificado."
+      }
+    },
+    {
+      "name": "5.1 Crear clave externa de lectura (solo maestra) RAW",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Api-Key", "value": "{{claveMaestra}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"checador-web\",\n  \"permiteLectura\": true,\n  \"permiteEscritura\": false\n}" },
+        "url": { "raw": "{{base}}/api/v1/claves", "host": ["{{base}}"], "path": ["api", "v1", "claves"] },
+        "description": "El secreto se devuelve UNA sola vez: copialo."
+      }
+    },
+    {
+      "name": "5.2 Listar claves externas (solo maestra)",
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": { "raw": "{{base}}/api/v1/claves", "host": ["{{base}}"], "path": ["api", "v1", "claves"] }
+      }
+    },
+    {
+      "name": "5.3 Revocar clave externa (solo maestra)",
+      "request": {
+        "method": "DELETE",
+        "header": [ { "key": "X-Api-Key", "value": "{{claveMaestra}}" } ],
+        "url": { "raw": "{{base}}/api/v1/claves/1", "host": ["{{base}}"], "path": ["api", "v1", "claves", "1"] }
+      }
+    }
+  ]
+}
